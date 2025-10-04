@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ConverterHub</title></head><body style="font-family:Arial, sans-serif;max-width:720px;margin:20px auto;">
+<h1>ConverterHub — PDF → Word + Exam Notes</h1>
+<form id="f">
+  <input type="file" id="file" accept="application/pdf" required><br><br>
+  <label>Summary sentences: <input id="sentences" type="number" value="5" min="1" max="20"></label><br><br>
+  <button type="submit">Convert</button>
+</form>
+<h3>Result</h3>
+<pre id="summary" style="background:#f5f5f5;padding:10px;min-height:80px"></pre>
+<script>
+const backendBase = "https://YOUR_BACKEND_URL"; // replace after deploy
+
+document.getElementById('f').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const fileEl = document.getElementById('file');
+  if (!fileEl.files.length){ alert('Select PDF'); return; }
+  const fd = new FormData();
+  fd.append('file', fileEl.files[0]);
+  fd.append('sentences', document.getElementById('sentences').value);
+  try{
+    document.getElementById('summary').textContent = 'Uploading and processing...';
+    const r = await fetch(`${backendBase}/convert`, { method:'POST', body: fd });
+    const data = await r.json();
+    if (!r.ok){ alert(data.error || 'Conversion failed'); document.getElementById('summary').textContent=''; return; }
+    document.getElementById('summary').textContent = data.summary || "No summary produced.";
+    // trigger download
+    const dl = `${backendBase}/download/${encodeURIComponent(data.download_id)}`;
+    const a = document.createElement('a'); a.href = dl; a.download = data.download_id; a.click();
+  }catch(err){
+    alert('Network or server error: '+err.message);
+    console.error(err);
+    document.getElementById('summary').textContent = '';
+  }
+});
+</script>
+</body></html>
