@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConverterHub - PDF to Word</title>
+</head>
+<body>
+  <h1>Welcome to ConverterHub</h1>
+  <p>Upload a PDF and convert it to Word (DOCX).</p>
+  
+  <form id="uploadForm">
+    <input type="file" id="pdfFile" accept="application/pdf" required />
+    <button type="submit">Convert</button>
+  </form>
+
+  <p id="status"></p>
+
+  <script>
+    const backendBase = "https://satnamisujit19.pythonanywhere.com"; // your backend
+
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("pdfFile");
+      if (!fileInput.files.length) {
+        alert("Please choose a PDF file");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      document.getElementById("status").innerText = "Uploading and converting...";
+
+      try {
+        const res = await fetch(`${backendBase}/convert`, {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+
+        if (data.download_id) {
+          const downloadUrl = `${backendBase}/download/${data.download_id}`;
+          document.getElementById("status").innerHTML =
+            `<a href="${downloadUrl}" target="_blank">Download Word File</a>`;
+        } else {
+          document.getElementById("status").innerText = data.error || "Error during conversion";
+        }
+      } catch (err) {
+        document.getElementById("status").innerText = "Something went wrong!";
+      }
+    });
+  </script>
+</body>
+</html>
